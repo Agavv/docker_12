@@ -1,0 +1,46 @@
+stages:
+  - validate
+  - test
+
+variables:
+  PROJECT_PATH: "MebelShopAPI.csproj"
+  BUILD_CONFIG: "Release"
+  PUBLISH_OUTPUT: "./publish"
+
+validate-restore:
+  stage: validate
+  script:
+    - echo "Восстановление NuGet-зависимостей..."
+    - dotnet restore $PROJECT_PATH
+    - echo "Зависимости успешно восстановлены"
+
+validate-build:
+  stage: validate
+  script:
+    - echo "Сборка проекта в конфигурации $BUILD_CONFIG..."
+    - dotnet build $PROJECT_PATH --configuration $BUILD_CONFIG
+    - echo "Сборка прошла успешно"
+
+test-publish:
+  stage: test
+  script:
+    - echo "Проверка публикации проекта..."
+    - dotnet publish $PROJECT_PATH --configuration $BUILD_CONFIG --output $PUBLISH_OUTPUT
+    - echo "Публикация прошла успешно"
+
+test-output-structure:
+  stage: test
+  script:
+    - echo "Проверка структуры выходных файлов..."
+    - dotnet publish $PROJECT_PATH --configuration $BUILD_CONFIG --output $PUBLISH_OUTPUT
+    - |
+      if [ ! -f "$PUBLISH_OUTPUT/MebelShopAPI.dll" ]; then
+        echo "ОШИБКА: основная DLL не найдена!"
+        exit 1
+      fi
+    - |
+      if [ ! -f "$PUBLISH_OUTPUT/appsettings.json" ]; then
+        echo "ОШИБКА: appsettings.json не найден!"
+        exit 1
+      fi
+    - echo "Структура выходных файлов корректна"
