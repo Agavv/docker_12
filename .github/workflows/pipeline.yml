@@ -2,7 +2,7 @@ name: API check project
 
 on:
   push:
-    branches: [ azizvetka ]
+    branches: [ master ]
 
 jobs:
   validate:
